@@ -1,0 +1,11 @@
+/.github/CODEOWNERS @vk-maintainer-joeyeoj69
+/.github/CODEOWNERS @vk-maintainer-joeyeoj69
+/.github/workflows/ @vk-maintainer-joeyeoj69
+/scripts/ @vk-maintainer-joeyeoj69
+/tests/ @vk-maintainer-joeyeoj69
+/control/ @vk-maintainer-joeyeoj69
+/schemas/ @vk-maintainer-joeyeoj69
+/requirements.txt @vk-maintainer-joeyeoj69
+/receipts/immutable/ @vk-maintainer-joeyeoj69
+/canon/nodes/ @vk-maintainer-joeyeoj69
+/canon/source_units/ @vk-maintainer-joeyeoj69
