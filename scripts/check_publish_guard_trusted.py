@@ -96,6 +96,30 @@ def bounded_regular_bytes(root: Path, relative: str) -> bytes:
         os.close(directory_fd)
 
 
+def workflow_tree(root: Path) -> dict[str, bytes | None]:
+    """Read every workflow entry without following candidate-controlled links."""
+    directory = root / ".github/workflows"
+    if (root / ".github").is_symlink() or directory.is_symlink() or not directory.is_dir():
+        raise ValueError("unsafe .github/workflows directory")
+    entries: dict[str, bytes | None] = {}
+    pending = [directory]
+    while pending:
+        current = pending.pop()
+        with os.scandir(current) as children:
+            for entry in children:
+                relative = Path(entry.path).relative_to(root).as_posix()
+                if entry.is_symlink():
+                    raise ValueError(f"unsafe workflow link {relative}")
+                if entry.is_dir(follow_symlinks=False):
+                    entries[relative + "/"] = None
+                    pending.append(Path(entry.path))
+                elif entry.is_file(follow_symlinks=False):
+                    entries[relative] = bounded_regular_bytes(root, relative)
+                else:
+                    raise ValueError(f"unsafe workflow entry {relative}")
+    return entries
+
+
 def check_candidate(base: Path, candidate: Path) -> list[str]:
     issues = []
     scripts = candidate / "scripts"
@@ -112,6 +136,18 @@ def check_candidate(base: Path, candidate: Path) -> list[str]:
                 issues.append(f"{relative}: differs from protected base")
         except (OSError, ValueError) as exc:
             issues.append(f"{relative}: {exc}")
+    try:
+        base_workflows = workflow_tree(base)
+        candidate_workflows = workflow_tree(candidate)
+        for relative in sorted(base_workflows.keys() | candidate_workflows.keys()):
+            if relative not in base_workflows:
+                issues.append(f"{relative}: new workflow entry is not protected-base owned")
+            elif relative not in candidate_workflows:
+                issues.append(f"{relative}: protected-base workflow entry is missing")
+            elif base_workflows[relative] != candidate_workflows[relative]:
+                issues.append(f"{relative}: differs from protected base")
+    except (OSError, ValueError) as exc:
+        issues.append(f".github/workflows: {exc}")
     for family in ("receipts/immutable", "canon/nodes", "canon/source_units"):
         base_dir, candidate_dir = base / family, candidate / family
         if not base_dir.is_dir() or base_dir.is_symlink():

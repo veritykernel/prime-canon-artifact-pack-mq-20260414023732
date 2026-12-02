@@ -57,6 +57,18 @@ class TrustedPublishGuardTests(unittest.TestCase):
                                     for item in check_candidate(self.base, self.candidate)))
                 path.write_bytes(original)
 
+    def test_candidate_cannot_add_same_name_trusted_job_in_new_workflow(self):
+        spoof = self.candidate / ".github/workflows/spoof.yml"
+        spoof.write_text("name: spoof\non: pull_request\njobs:\n  publish-guard-trusted:\n    runs-on: ubuntu-latest\n    steps: []\n")
+        self.assertTrue(any("spoof.yml" in issue and "new workflow entry" in issue
+                            for issue in check_candidate(self.base, self.candidate)))
+
+    def test_candidate_cannot_add_workflow_link(self):
+        spoof = self.candidate / ".github/workflows/spoof.yml"
+        spoof.symlink_to(self.base / ".github/workflows/publish-guard-trusted.yml")
+        self.assertTrue(any("unsafe workflow link" in issue
+                            for issue in check_candidate(self.base, self.candidate)))
+
     def test_candidate_dependency_shadow_is_rejected(self):
         (self.candidate / "scripts/yaml.py").write_text("raise RuntimeError('shadow')\n")
         self.assertTrue(any("yaml.py" in item and "shadows" in item

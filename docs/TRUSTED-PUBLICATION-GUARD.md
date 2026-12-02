@@ -5,9 +5,9 @@ code. A branch can rewrite a committed immutable receipt while those jobs pass
 schema and usage checks. The protected-base `publish-guard-trusted` workflow
 checks the exact PR head using only the protected base's checker. It rejects
 changes to previously committed immutable receipts, nodes and source units;
-rejects unsafe links and special files; freezes its own workflow, CODEOWNERS,
-validation and publication enforcement files; and runs the base-owned usage
-scanner without executing candidate code.
+rejects unsafe links and special files; freezes the complete workflow tree,
+CODEOWNERS, validation and publication enforcement files; and runs the
+base-owned usage scanner without executing candidate code.
 
 The source activation is ordered:
 
