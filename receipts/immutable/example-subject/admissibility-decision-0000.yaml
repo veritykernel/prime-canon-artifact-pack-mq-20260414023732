@@ -2,7 +2,7 @@ kind: PRIME_CANON_ADMISSIBILITY_DECISION_V1
 version: v1
 metadata:
   object_id: pc.receipt.admissibility.example-subject.0000
-  display_name: Admissibility decision for legacy claim
+  display_name: Admissibility decision for legacy claim [negative canary]
   created_at: '2026-04-12T00:00:00Z'
   updated_at: '2026-04-12T00:00:00Z'
   created_by: human:architect
